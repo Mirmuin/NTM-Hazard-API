@@ -1,64 +1,61 @@
 # NTM Hazard API
 
-Assign NTM HBM hazard effects to registered items from vanilla Minecraft
-and other mods through a lightweight JSON configuration.
+Adds NTM HBM hazard data to registered items and blocks through a JSON configuration file.
 
-## Overview
+- **Minecraft:** Forge 1.7.10
+- **Required mod:** NTM HBM (`hbm`)
+- **Configuration:** `config/NTMHazard.json`
 
-**NTM Hazard API** is a lightweight addon for Minecraft Forge 1.7.10
-that connects registered items to the hazard mechanics provided by NTM
-HBM.
+## What it does
 
-Instead of implementing a separate radiation, heat, or explosive-effect
-system, the addon registers hazard data with HBM. The existing HBM
-hazard handlers remain responsible for processing those effects in-game.
-
-Rules are configured in `config/NTMHazard.json`. Each rule can target an
-item by its full registry ID (`modid:item_name`), a specific metadata
-variant, or an OreDictionary name. This makes it possible to configure
-vanilla items, NTM items, CustomThings variants, and items from other
-mods in one file.
-
-For mods that represent multiple item variants with a shared registry
-ID, the `metadata` field selects the intended variant. For example,
-CustomThings variants can be targeted through `customthings:item` with
-the appropriate metadata value.
-
-## Features
-
--   Assign multiple NTM HBM hazard types to one item.
--   Target items using Forge registry IDs.
--   Target metadata-specific item variants.
--   Apply hazard data through OreDictionary entries.
--   Configure HBM's `override` and `mutex` behavior.
--   Load all rules from one JSON configuration file.
--   Use HBM's existing hazard implementation instead of duplicating its
-    gameplay logic.
+- Registers HBM hazard data for vanilla items and content from other mods.
+- Supports item and block registry IDs (`modid:item_name`).
+- Supports specific metadata variants.
+- Supports OreDictionary entries.
+- Assigns multiple HBM hazard types to one target.
+- Passes hazard values to HBM's existing hazard system. It does not add a separate hazard system or new hazard types.
+- Supports HBM's `override` and `mutex` settings.
 
 ## Requirements
 
--   Minecraft 1.7.10
--   Minecraft Forge for 1.7.10
--   NTM HBM (`hbm`)
+- Minecraft 1.7.10
+- Minecraft Forge for 1.7.10
+- NTM HBM (`hbm`)
 
-CustomThings is optional. Its items can be targeted like items from any
-other mod, using their registry ID and metadata.
+CustomThings is optional. Its item variants can be targeted using the registry ID and `metadata` value.
 
-UniMixins, ASJCore, AppleCore, CodeChickenCore, and GTNHLib are not
-required by this addon.
+UniMixins, ASJCore, AppleCore, CodeChickenCore, and GTNHLib are not required by this addon.
 
 ## Installation
 
-1.  Install Minecraft Forge 1.7.10 and a compatible NTM HBM build.
-2.  Place `NTM_Hazard_API_1.7.10_v1.0.jar` in the instance's `mods`
-    folder.
-3.  Launch the game once. The addon creates `config/NTMHazard.json` if
-    it does not exist.
-4.  Edit the JSON file and restart Minecraft to apply the changes.
+1. Install Minecraft Forge 1.7.10 and a compatible NTM HBM build.
+2. Put `NTM_Hazard_API_1.7.10_v1.0.jar` in the instance's `mods` folder.
+3. Launch the game once. The addon creates `config/NTMHazard.json` if it does not exist.
+4. Edit `NTMHazard.json` and restart Minecraft to apply the changes.
 
-## Configuration example
+## Configuration
 
-``` json
+File: `config/NTMHazard.json`
+
+The file contains a top-level `data` array. Each entry defines one target and its hazard values.
+
+| Property | Type | Description |
+|---|---|---|
+| `data` | array | List of hazard rules. |
+| `item` | string | Full registry ID of an item or block, for example `minecraft:iron_ingot`. Use either `item` or `oreDict`. |
+| `oreDict` | string | OreDictionary name used as the target. Use either `oreDict` or `item`. |
+| `metadata` | integer | Item metadata variant. Used with `item`; defaults to `0`. |
+| `hazards` | object | HBM hazard names and their numeric levels. Must contain at least one entry. |
+| `override` | boolean | Passes the override flag to HBM when adding each hazard entry. Defaults to `false`. |
+| `mutex` | integer | Sets the mutex value on the HBM hazard data. |
+
+Each rule must specify **exactly one** target selector: `item` or `oreDict`.
+
+Hazard names are resolved from the installed HBM build. Hazard levels must be finite, non-negative numbers. The available hazard names and their in-game behavior depend on that HBM build.
+
+### Example
+
+```json
 {
   "data": [
     {
@@ -86,25 +83,11 @@ required by this addon.
 }
 ```
 
-The example values are illustrative. Hazard names and their gameplay
-behavior come from the installed HBM build.
+The values above are examples. Use hazard names available in your installed HBM build.
 
 ## Important notes
 
--   The configuration is loaded during Forge post-initialization. Items
-    must already be registered at that point.
--   Changes to `NTMHazard.json` require a full game restart; live reload
-    is not provided.
--   The `item` selector supports metadata, but not arbitrary NBT-based
-    matching.
--   Compatibility with HBM forks depends on the presence of the HBM
-    classes and method signatures used by the addon.
--   NTM Hazard API registers hazard data only. It does not add new
-    hazard types or replace HBM's own hazard processing.
-
-## Credits
-
-**Name:** NTM Hazard API\
-**Version:** 1.0\
-**Author:** Mirmain\
-**Minecraft:** 1.7.10
+- Configuration is loaded during Forge post-initialization. Target items and blocks must be registered by that point.
+- Changes to `NTMHazard.json` require a full game restart. Live reload is not supported.
+- `metadata` selects an item variant; arbitrary NBT-based matching is not supported.
+- Compatibility with an HBM fork depends on the HBM hazard classes and method signatures used by the addon being present.
